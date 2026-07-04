@@ -1,0 +1,269 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<meta name="theme-color" content="#0d1117">
+<title>GYM Tracker</title>
+<link rel="manifest" href="manifest.json">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🏋️</text></svg>">
+</head>
+<body>
+
+<!-- ============ HOME VIEW ============ -->
+<section id="view-home" class="view active">
+  <header class="app-header">
+    <h1>🏋️ <span class="grad-text">GYM TRACKER</span></h1>
+    <button class="icon-btn" id="btn-settings">⚙️</button>
+  </header>
+
+  <div class="content">
+    <button class="big-btn primary" id="btn-start-workout">▶ Start Workout</button>
+
+    <div class="hero" id="home-hero"></div>
+
+    <div class="card" id="home-stats-card">
+      <h2>This Week</h2>
+      <div class="stat-row" id="home-stats"></div>
+    </div>
+
+    <div class="card">
+      <div class="card-head">
+        <h2>⚖️ Body Weight</h2>
+        <button class="chip" id="btn-log-bw">＋ Log</button>
+      </div>
+      <div id="bw-content"></div>
+    </div>
+
+    <div class="card">
+      <div class="card-head">
+        <h2>Progress</h2>
+      </div>
+      <div id="exercise-progress-list" class="list"></div>
+    </div>
+
+    <div class="card">
+      <h2>Recent Workouts</h2>
+      <div id="recent-workouts" class="list"></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ ACTIVE WORKOUT VIEW ============ -->
+<section id="view-workout" class="view">
+  <header class="app-header">
+    <button class="icon-btn" id="btn-back-home">←</button>
+    <h1 id="workout-title">Workout</h1>
+    <span class="workout-clock" id="workout-clock">0:00</span>
+  </header>
+
+  <div class="content">
+    <div id="workout-entries"></div>
+    <button class="big-btn primary" id="btn-add-exercise">＋ Add Exercise</button>
+    <button class="big-btn danger-outline" id="btn-finish-workout">Finish Workout</button>
+  </div>
+</section>
+
+<!-- ============ EXERCISE (active logging) VIEW ============ -->
+<section id="view-exercise" class="view">
+  <header class="app-header">
+    <button class="icon-btn" id="btn-back-workout">←</button>
+    <h1 id="exercise-title">Exercise</h1>
+    <span></span>
+  </header>
+
+  <div class="content">
+    <div class="card compare-card" id="lasttime-card">
+      <h2>📊 Last time on this machine</h2>
+      <div id="lasttime-sets" class="lasttime-sets"></div>
+    </div>
+
+    <div class="card notes-card">
+      <h2>📝 Machine Settings / Notes</h2>
+      <textarea id="ex-notes" rows="2" placeholder="e.g. Seat height 4, narrow grip…"></textarea>
+    </div>
+
+    <div class="card">
+      <h2>Today's Sets</h2>
+      <div id="today-sets" class="today-sets"></div>
+    </div>
+
+    <!-- Rest timer -->
+    <div class="rest-timer hidden" id="rest-timer">
+      <div class="rest-label">RESTING</div>
+      <div class="rest-ring-wrap">
+        <svg class="rest-ring" viewBox="0 0 120 120">
+          <circle class="ring-bg" cx="60" cy="60" r="54"/>
+          <circle class="ring-fg" id="ring-fg" cx="60" cy="60" r="54"/>
+        </svg>
+        <div class="rest-time" id="rest-time">2:00</div>
+      </div>
+      <div class="rest-actions">
+        <button class="chip" data-rest-adj="-15">−15s</button>
+        <button class="chip" data-rest-adj="15">+15s</button>
+        <button class="chip accent" id="btn-skip-rest">Skip ⏭</button>
+      </div>
+    </div>
+
+    <button class="big-btn primary" id="btn-log-set">✔ Finish Set — Log It</button>
+    <button class="big-btn ghost" id="btn-done-exercise">Done with this machine</button>
+  </div>
+</section>
+
+<!-- ============ SUMMARY VIEW ============ -->
+<section id="view-summary" class="view">
+  <header class="app-header">
+    <h1>💪 Workout Complete!</h1>
+  </header>
+  <div class="content">
+    <div class="card" id="summary-card"></div>
+    <button class="big-btn ghost" id="btn-save-template">💾 Save as Template</button>
+    <button class="big-btn primary" id="btn-summary-home">Back to Home</button>
+  </div>
+</section>
+
+<!-- ============ MODALS ============ -->
+
+<!-- Log set modal -->
+<div class="modal-backdrop hidden" id="modal-logset">
+  <div class="modal">
+    <h2 id="logset-title">Log Set</h2>
+    <p class="modal-sub" id="logset-hint"></p>
+    <div class="input-row">
+      <div class="input-group">
+        <label>Weight (<span class="unit-label">kg</span>)</label>
+        <div class="stepper">
+          <button class="step-btn" data-step="weight" data-delta="-2.5">−</button>
+          <input type="number" inputmode="decimal" id="in-weight" step="0.5" min="0">
+          <button class="step-btn" data-step="weight" data-delta="2.5">＋</button>
+        </div>
+      </div>
+      <div class="input-group">
+        <label>Reps</label>
+        <div class="stepper">
+          <button class="step-btn" data-step="reps" data-delta="-1">−</button>
+          <input type="number" inputmode="numeric" id="in-reps" step="1" min="0">
+          <button class="step-btn" data-step="reps" data-delta="1">＋</button>
+        </div>
+      </div>
+    </div>
+    <div class="modal-actions">
+      <button class="big-btn ghost" id="btn-logset-cancel">Cancel</button>
+      <button class="big-btn primary" id="btn-logset-save">Save Set</button>
+    </div>
+  </div>
+</div>
+
+<!-- Exercise picker modal -->
+<div class="modal-backdrop hidden" id="modal-picker">
+  <div class="modal tall">
+    <h2>Choose Machine / Exercise</h2>
+    <input type="text" id="picker-search" placeholder="🔍 Search or type new name…">
+    <div id="picker-list" class="picker-list"></div>
+    <button class="big-btn primary hidden" id="btn-picker-create"></button>
+    <button class="big-btn ghost" id="btn-picker-cancel">Cancel</button>
+  </div>
+</div>
+
+<!-- Settings modal -->
+<div class="modal-backdrop hidden" id="modal-settings">
+  <div class="modal">
+    <h2>⚙️ Settings</h2>
+    <div class="input-group">
+      <label>Rest time between sets</label>
+      <div class="chip-row" id="rest-presets">
+        <button class="chip" data-rest="60">1:00</button>
+        <button class="chip" data-rest="90">1:30</button>
+        <button class="chip" data-rest="120">2:00</button>
+        <button class="chip" data-rest="180">3:00</button>
+      </div>
+    </div>
+    <div class="input-group">
+      <label>Units</label>
+      <div class="chip-row" id="unit-presets">
+        <button class="chip" data-unit="kg">kg</button>
+        <button class="chip" data-unit="lb">lb</button>
+      </div>
+    </div>
+    <div class="input-group">
+      <label>Sound & vibration when rest ends</label>
+      <div class="chip-row" id="alert-presets">
+        <button class="chip" data-alert="on">On 🔔</button>
+        <button class="chip" data-alert="off">Off 🔕</button>
+      </div>
+    </div>
+    <div class="input-group">
+      <label>Backup your data</label>
+      <div class="chip-row">
+        <button class="chip" id="btn-export">⬇ Export</button>
+        <button class="chip" id="btn-import">⬆ Import</button>
+      </div>
+      <input type="file" id="import-file" accept=".json,application/json" class="hidden">
+    </div>
+    <div class="modal-actions">
+      <button class="big-btn primary" id="btn-settings-close">Done</button>
+    </div>
+  </div>
+</div>
+
+<!-- Exercise detail / progress modal -->
+<div class="modal-backdrop hidden" id="modal-progress">
+  <div class="modal tall">
+    <h2 id="progress-title"></h2>
+    <div id="progress-best" class="stat-row"></div>
+    <canvas id="progress-chart" width="600" height="240"></canvas>
+    <div class="chart-caption">Top-set weight over time</div>
+    <div id="progress-history" class="list"></div>
+    <button class="big-btn ghost" id="btn-progress-close">Close</button>
+  </div>
+</div>
+
+<!-- Template picker modal -->
+<div class="modal-backdrop hidden" id="modal-template">
+  <div class="modal">
+    <h2>Start Workout</h2>
+    <button class="big-btn primary" id="btn-blank-workout">🆕 Blank Workout</button>
+    <div id="template-list" class="list"></div>
+    <button class="big-btn ghost" id="btn-template-cancel">Cancel</button>
+  </div>
+</div>
+
+<!-- Workout detail modal -->
+<div class="modal-backdrop hidden" id="modal-wdetail">
+  <div class="modal tall">
+    <h2 id="wdetail-title"></h2>
+    <div id="wdetail-body"></div>
+    <button class="big-btn danger-outline" id="btn-wdetail-delete">🗑 Delete Workout</button>
+    <button class="big-btn ghost" id="btn-wdetail-close">Close</button>
+  </div>
+</div>
+
+<!-- Body weight modal -->
+<div class="modal-backdrop hidden" id="modal-bw">
+  <div class="modal">
+    <h2>⚖️ Log Body Weight</h2>
+    <div class="input-group">
+      <label>Weight (<span class="unit-label">kg</span>)</label>
+      <div class="stepper">
+        <button class="step-btn" id="bw-minus">−</button>
+        <input type="number" inputmode="decimal" id="in-bw" step="0.1" min="0">
+        <button class="step-btn" id="bw-plus">＋</button>
+      </div>
+    </div>
+    <div class="modal-actions">
+      <button class="big-btn ghost" id="btn-bw-cancel">Cancel</button>
+      <button class="big-btn primary" id="btn-bw-save">Save</button>
+    </div>
+  </div>
+</div>
+
+<canvas id="confetti" class="hidden"></canvas>
+<div id="pr-toast"></div>
+<audio id="beep" preload="auto"></audio>
+<script src="app.js"></script>
+</body>
+</html>
